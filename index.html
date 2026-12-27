@@ -8,10 +8,10 @@
 <style>
   :root {
     --black: #000000;
-    --surface: rgba(12, 12, 12, 0.76);
+    --surface: rgba(12, 12, 12, 0.78);
     --white: #ffffff;
-    --gray-light: rgba(255, 255, 255, 0.72);
-    --gray-dim: rgba(255, 255, 255, 0.42);
+    --gray-light: rgba(255, 255, 255, 0.74);
+    --gray-dim: rgba(255, 255, 255, 0.44);
     --border: rgba(255, 255, 255, 0.16);
   }
 
@@ -53,7 +53,123 @@
       linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(0, 0, 0, 0.35) 100%);
   }
 
-  /* Всплывающая в случайном месте надпись "ничтожество.." */
+  #enter-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(0, 0, 0, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: opacity 0.6s ease, visibility 0.6s ease;
+  }
+
+  #enter-screen.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .enter-text {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 15px;
+    letter-spacing: 0.18em;
+    color: var(--white);
+    text-shadow: 0 0 18px rgba(255, 255, 255, 0.55);
+    animation: enterPulse 2.2s ease-in-out infinite;
+  }
+
+  .enter-sub {
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+    color: var(--gray-dim);
+  }
+
+  @keyframes enterPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.98); }
+  }
+
+  .music-bar {
+    position: fixed;
+    top: max(14px, env(safe-area-inset-top));
+    left: 16px;
+    right: 16px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+
+  .track-pill {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: rgba(12, 12, 12, 0.72);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+    font-size: 11.5px;
+    color: var(--gray-light);
+    max-width: 72vw;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .eq {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 11px;
+    flex-shrink: 0;
+  }
+
+  .eq span {
+    width: 2px;
+    height: 4px;
+    background: var(--white);
+    border-radius: 2px;
+    transition: height 0.2s ease;
+  }
+
+  .track-pill.playing .eq span:nth-child(1) { animation: eqBar 0.75s ease-in-out infinite; }
+  .track-pill.playing .eq span:nth-child(2) { animation: eqBar 0.55s ease-in-out infinite 0.15s; }
+  .track-pill.playing .eq span:nth-child(3) { animation: eqBar 0.85s ease-in-out infinite 0.3s; }
+
+  @keyframes eqBar {
+    0%, 100% { height: 3px; }
+    50% { height: 11px; }
+  }
+
+  .sound-btn {
+    pointer-events: auto;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: rgba(12, 12, 12, 0.72);
+    backdrop-filter: blur(12px);
+    color: var(--white);
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  }
+
+  .sound-btn:active { transform: scale(0.92); }
+  .sound-btn:hover { background: var(--white); color: var(--black); }
+
   .ghost-word {
     position: fixed;
     z-index: 15;
@@ -103,7 +219,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: max(22px, env(safe-area-inset-top)) 18px max(22px, env(safe-area-inset-bottom));
+    padding: calc(62px + env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
     perspective: 900px;
   }
 
@@ -406,13 +522,28 @@
   <canvas id="bg-canvas"></canvas>
   <div class="bg-glow"></div>
 
+  <audio id="bg-music" src="Eryn%20Martin%20-%20Ball.mp3" loop preload="auto"></audio>
+
+  <div id="enter-screen">
+    <div class="enter-text">[ нажми, чтобы войти ]</div>
+    <div class="enter-sub">Eryn Martin — Ball</div>
+  </div>
+
+  <div class="music-bar">
+    <div class="track-pill" id="track-pill">
+      <span class="eq"><span></span><span></span><span></span></span>
+      <span>Eryn Martin — Ball</span>
+    </div>
+    <button class="sound-btn" id="sound-btn" type="button" aria-label="Звук">🔇</button>
+  </div>
+
   <main class="wrap">
     <section class="bio-card" id="bio-card">
       <div class="avatar-wrap">
         <div class="avatar-ring"></div>
         <div class="avatar">
           <div class="avatar-inner" id="avatar-box">
-            <img id="avatar-img" src="avatar.png" alt="Дима" />
+            <img id="avatar-img" src="avatar.png.jpg" alt="Дима" />
           </div>
         </div>
       </div>
@@ -492,7 +623,6 @@
   </main>
 
 <script>
-/* Telegram Mini App адаптация */
 const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 if (tg) {
   try {
@@ -510,23 +640,43 @@ function haptic() {
   } catch (e) {}
 }
 
-/* Автоподбор имени файла аватарки (на случай .jpg или двойного .png.png из Windows) */
-const avatarImg = document.getElementById("avatar-img");
-const avatarBox = document.getElementById("avatar-box");
-const avatarCandidates = ["avatar.png", "avatar.png.png", "avatar.jpg", "avatar.jpg.jpg", "avatar.jpeg"];
-let avatarTry = 0;
+const bgMusic = document.getElementById("bg-music");
+const enterScreen = document.getElementById("enter-screen");
+const soundBtn = document.getElementById("sound-btn");
+const trackPill = document.getElementById("track-pill");
+bgMusic.volume = 0.65;
 
-avatarImg.addEventListener("error", () => {
-  avatarTry++;
-  if (avatarTry < avatarCandidates.length) {
-    avatarImg.src = avatarCandidates[avatarTry];
+function setPlayingUI(isPlaying) {
+  soundBtn.textContent = isPlaying ? "🔊" : "🔇";
+  trackPill.classList.toggle("playing", isPlaying);
+}
+
+function toggleMusic() {
+  haptic();
+  if (bgMusic.paused) {
+    bgMusic.play().then(() => setPlayingUI(true)).catch(() => setPlayingUI(false));
   } else {
-    avatarBox.classList.add("fallback");
-    avatarBox.textContent = "D";
+    bgMusic.pause();
+    setPlayingUI(false);
   }
+}
+
+enterScreen.addEventListener("click", () => {
+  haptic();
+  enterScreen.classList.add("hidden");
+  bgMusic.play().then(() => setPlayingUI(true)).catch(() => setPlayingUI(false));
 });
 
-/* Периодическое появление "ничтожество.." в случайном месте по кругу */
+soundBtn.addEventListener("click", toggleMusic);
+trackPill.addEventListener("click", toggleMusic);
+
+const avatarImg = document.getElementById("avatar-img");
+const avatarBox = document.getElementById("avatar-box");
+avatarImg.addEventListener("error", () => {
+  avatarBox.classList.add("fallback");
+  avatarBox.textContent = "D";
+});
+
 const GHOST_TEXT = "ничтожество..";
 
 function spawnGhostWord() {
@@ -537,7 +687,7 @@ function spawnGhostWord() {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const padX = Math.max(92, vw * 0.14);
-  const padY = Math.max(46, vh * 0.1);
+  const padY = Math.max(54, vh * 0.12);
 
   const x = padX + Math.random() * Math.max(20, vw - padX * 2);
   const y = padY + Math.random() * Math.max(20, vh - padY * 2);
@@ -558,9 +708,8 @@ function spawnGhostWord() {
   }, dur * 1000 + 80);
 }
 
-setTimeout(spawnGhostWord, 1400);
+setTimeout(spawnGhostWord, 1600);
 
-/* Открытие ссылок с поддержкой Telegram Mini App */
 document.querySelectorAll(".link-btn").forEach(link => {
   link.addEventListener("click", e => {
     haptic();
@@ -571,7 +720,6 @@ document.querySelectorAll(".link-btn").forEach(link => {
   });
 });
 
-/* Живое время в Харькове */
 const clockEl = document.getElementById("kharkiv-time");
 function updateClock() {
   try {
@@ -588,7 +736,6 @@ function updateClock() {
 updateClock();
 setInterval(updateClock, 15000);
 
-/* Кнопка «Поделиться» */
 const copyBtn = document.getElementById("copy-btn");
 copyBtn.addEventListener("click", async () => {
   haptic();
@@ -606,7 +753,6 @@ copyBtn.addEventListener("click", async () => {
   }
 });
 
-/* Лёгкий 3D-наклон карточки на ПК */
 const card = document.getElementById("bio-card");
 window.addEventListener("pointermove", e => {
   if (e.pointerType !== "mouse") return;
@@ -618,7 +764,6 @@ window.addEventListener("pointerleave", () => {
   card.style.transform = "rotateX(0deg) rotateY(0deg)";
 });
 
-/* Чёрно-белый анимированный фон */
 const canvas = document.getElementById("bg-canvas");
 const ctx = canvas.getContext("2d");
 let W = 0, H = 0, DPR = 1;
