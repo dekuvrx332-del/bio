@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Дима — bio</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --black: #000000;
+    --surface: rgba(12, 12, 12, 0.76);
+    --white: #ffffff;
+    --gray-light: rgba(255, 255, 255, 0.72);
+    --gray-dim: rgba(255, 255, 255, 0.42);
+    --border: rgba(255, 255, 255, 0.16);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100%;
+    min-height: 100dvh;
+    background: var(--black);
+    color: var(--white);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    overflow-x: hidden;
+    user-select: none;
+  }
+
+  #bg-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .bg-glow {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 20% 18%, rgba(255, 255, 255, 0.11) 0%, transparent 44%),
+      radial-gradient(circle at 82% 84%, rgba(255, 255, 255, 0.08) 0%, transparent 46%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(0, 0, 0, 0.35) 100%);
+  }
+
+  /* Всплывающая в случайном месте надпись "ничтожество.." */
+  .ghost-word {
+    position: fixed;
+    z-index: 15;
+    pointer-events: none;
+    user-select: none;
+    white-space: nowrap;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: clamp(13px, 3.8vw, 17px);
+    letter-spacing: 0.14em;
+    color: rgba(255, 255, 255, 0.88);
+    text-shadow:
+      0 0 12px rgba(255, 255, 255, 0.45),
+      0 2px 10px rgba(0, 0, 0, 0.95);
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
+    animation: ghostFade var(--dur, 3.8s) ease-in-out forwards;
+  }
+
+  @keyframes ghostFade {
+    0% {
+      opacity: 0;
+      filter: blur(5px);
+      transform: translate(-50%, calc(-50% + 8px)) rotate(var(--rot, 0deg)) scale(0.95);
+    }
+    24% {
+      opacity: 0.86;
+      filter: blur(0px);
+      transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(1);
+    }
+    72% {
+      opacity: 0.78;
+      filter: blur(0px);
+      transform: translate(-50%, calc(-50% - 6px)) rotate(var(--rot, 0deg)) scale(1);
+    }
+    100% {
+      opacity: 0;
+      filter: blur(6px);
+      transform: translate(-50%, calc(-50% - 14px)) rotate(var(--rot, 0deg)) scale(1.03);
+    }
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 5;
+    min-height: 100dvh;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: max(22px, env(safe-area-inset-top)) 18px max(22px, env(safe-area-inset-bottom));
+    perspective: 900px;
+  }
+
+  .bio-card {
+    width: 100%;
+    max-width: 400px;
+    padding: 32px 24px 24px;
+    border-radius: 26px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow:
+      0 24px 65px rgba(0, 0, 0, 0.9),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    transform-style: preserve-3d;
+    transition: transform 0.2s ease-out, border-color 0.25s ease;
+    animation: cardIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(20px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .avatar-wrap {
+    position: relative;
+    width: 102px;
+    height: 102px;
+    margin: 0 auto 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .avatar-ring {
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+    border: 1px dashed rgba(255, 255, 255, 0.42);
+    animation: spinSlow 24s linear infinite;
+  }
+
+  @keyframes spinSlow {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  .avatar {
+    width: 94px;
+    height: 94px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #ffffff 0%, #c4c4c4 45%, #161616 100%);
+    padding: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 30px rgba(255, 255, 255, 0.2);
+  }
+
+  .avatar-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--white);
+    overflow: hidden;
+  }
+
+  .avatar-inner.fallback {
+    background: #0a0a0a;
+  }
+
+  .avatar-inner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 22%;
+    filter: grayscale(100%) contrast(1.1);
+    display: block;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 22px;
+  }
+
+  .name {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--white);
+    text-shadow: 0 0 22px rgba(255, 255, 255, 0.25);
+    margin-bottom: 10px;
+  }
+
+  .meta-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .meta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    font-size: 12.5px;
+    color: var(--gray-light);
+    letter-spacing: 0.01em;
+  }
+
+  .meta-pill svg {
+    width: 13px;
+    height: 13px;
+    opacity: 0.82;
+    flex-shrink: 0;
+  }
+
+  .divider {
+    height: 1px;
+    width: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+    margin: 20px 0;
+  }
+
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gray-dim);
+    text-align: center;
+    margin-bottom: 12px;
+  }
+
+  .links {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .link-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 16px;
+    text-decoration: none;
+    color: var(--white);
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid var(--border);
+    transition:
+      background 0.22s ease,
+      color 0.22s ease,
+      border-color 0.22s ease,
+      transform 0.16s ease,
+      box-shadow 0.22s ease;
+  }
+
+  .link-btn:hover {
+    background: var(--white);
+    color: var(--black);
+    border-color: var(--white);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(255, 255, 255, 0.18);
+  }
+
+  .link-btn:active {
+    transform: scale(0.97);
+    background: var(--white);
+    color: var(--black);
+  }
+
+  .link-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.22s ease, border-color 0.22s ease;
+  }
+
+  .link-btn:hover .link-icon,
+  .link-btn:active .link-icon {
+    background: rgba(0, 0, 0, 0.08);
+    border-color: rgba(0, 0, 0, 0.15);
+  }
+
+  .link-icon svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+  }
+
+  .link-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .link-title {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.2;
+    margin-bottom: 2px;
+  }
+
+  .link-sub {
+    font-size: 12px;
+    color: var(--gray-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: color 0.22s ease;
+  }
+
+  .link-btn:hover .link-sub,
+  .link-btn:active .link-sub {
+    color: rgba(0, 0, 0, 0.62);
+  }
+
+  .link-arrow {
+    font-size: 16px;
+    opacity: 0.45;
+    transition: transform 0.22s ease, opacity 0.22s ease;
+  }
+
+  .link-btn:hover .link-arrow {
+    opacity: 1;
+    transform: translateX(3px);
+  }
+
+  .footer {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--gray-dim);
+  }
+
+  .clock {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dot-live {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--white);
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.9);
+    animation: pulseDot 2s ease-in-out infinite;
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.35; transform: scale(0.8); }
+  }
+
+  .copy-btn {
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--gray-light);
+    font-size: 11.5px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .copy-btn:hover,
+  .copy-btn.copied {
+    background: var(--white);
+    color: var(--black);
+    border-color: var(--white);
+  }
+</style>
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <div class="bg-glow"></div>
+
+  <main class="wrap">
+    <section class="bio-card" id="bio-card">
+      <div class="avatar-wrap">
+        <div class="avatar-ring"></div>
+        <div class="avatar">
+          <div class="avatar-inner" id="avatar-box">
+            <img id="avatar-img" src="avatar.png" alt="Дима" />
+          </div>
+        </div>
+      </div>
+
+      <header class="header">
+        <h1 class="name">Дима</h1>
+        <div class="meta-list">
+          <span class="meta-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="8" r="4"/>
+              <path d="M5 20a7 7 0 0 1 14 0"/>
+            </svg>
+            18 лет
+          </span>
+          <span class="meta-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11z"/>
+              <circle cx="12" cy="10" r="2.2"/>
+            </svg>
+            Украина, Харьков
+          </span>
+        </div>
+      </header>
+
+      <div class="divider"></div>
+      <div class="section-label">social links</div>
+
+      <div class="links">
+        <a class="link-btn" href="https://steamcommunity.com/profiles/76561199578589410/" target="_blank" rel="noopener noreferrer">
+          <span class="link-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/>
+            </svg>
+          </span>
+          <span class="link-text">
+            <div class="link-title">Steam</div>
+            <div class="link-sub">Профиль Steam</div>
+          </span>
+          <span class="link-arrow">↗</span>
+        </a>
+
+        <a class="link-btn" href="https://open.spotify.com/user/31wabzxuluyrbbgkhzmyc7r6a6yq?si=2feaecbd2afd4999" target="_blank" rel="noopener noreferrer">
+          <span class="link-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.72 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
+            </svg>
+          </span>
+          <span class="link-text">
+            <div class="link-title">Spotify</div>
+            <div class="link-sub">Музыка и плейлисты</div>
+          </span>
+          <span class="link-arrow">↗</span>
+        </a>
+
+        <a class="link-btn" href="https://www.tiktok.com/@6foy7?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener noreferrer">
+          <span class="link-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+            </svg>
+          </span>
+          <span class="link-text">
+            <div class="link-title">TikTok</div>
+            <div class="link-sub">@6foy7</div>
+          </span>
+          <span class="link-arrow">↗</span>
+        </a>
+      </div>
+
+      <footer class="footer">
+        <div class="clock">
+          <span class="dot-live"></span>
+          <span id="kharkiv-time">Харьков · --:--</span>
+        </div>
+        <button class="copy-btn" id="copy-btn" type="button">Поделиться</button>
+      </footer>
+    </section>
+  </main>
+
+<script>
+/* Telegram Mini App адаптация */
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if (tg) {
+  try {
+    tg.ready();
+    tg.expand();
+    if (tg.setHeaderColor) tg.setHeaderColor("#000000");
+    if (tg.setBackgroundColor) tg.setBackgroundColor("#000000");
+  } catch (e) {}
+}
+
+function haptic() {
+  try {
+    if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+    else if (navigator.vibrate) navigator.vibrate(10);
+  } catch (e) {}
+}
+
+/* Автоподбор имени файла аватарки (на случай .jpg или двойного .png.png из Windows) */
+const avatarImg = document.getElementById("avatar-img");
+const avatarBox = document.getElementById("avatar-box");
+const avatarCandidates = ["avatar.png", "avatar.png.png", "avatar.jpg", "avatar.jpg.jpg", "avatar.jpeg"];
+let avatarTry = 0;
+
+avatarImg.addEventListener("error", () => {
+  avatarTry++;
+  if (avatarTry < avatarCandidates.length) {
+    avatarImg.src = avatarCandidates[avatarTry];
+  } else {
+    avatarBox.classList.add("fallback");
+    avatarBox.textContent = "D";
+  }
+});
+
+/* Периодическое появление "ничтожество.." в случайном месте по кругу */
+const GHOST_TEXT = "ничтожество..";
+
+function spawnGhostWord() {
+  const el = document.createElement("div");
+  el.className = "ghost-word";
+  el.textContent = GHOST_TEXT;
+
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const padX = Math.max(92, vw * 0.14);
+  const padY = Math.max(46, vh * 0.1);
+
+  const x = padX + Math.random() * Math.max(20, vw - padX * 2);
+  const y = padY + Math.random() * Math.max(20, vh - padY * 2);
+  const rot = (Math.random() - 0.5) * 14;
+  const dur = 3.2 + Math.random() * 1.4;
+
+  el.style.left = `${x.toFixed(0)}px`;
+  el.style.top = `${y.toFixed(0)}px`;
+  el.style.setProperty("--rot", `${rot.toFixed(1)}deg`);
+  el.style.setProperty("--dur", `${dur.toFixed(2)}s`);
+
+  document.body.appendChild(el);
+
+  setTimeout(() => {
+    el.remove();
+    const pause = 900 + Math.random() * 1400;
+    setTimeout(spawnGhostWord, pause);
+  }, dur * 1000 + 80);
+}
+
+setTimeout(spawnGhostWord, 1400);
+
+/* Открытие ссылок с поддержкой Telegram Mini App */
+document.querySelectorAll(".link-btn").forEach(link => {
+  link.addEventListener("click", e => {
+    haptic();
+    if (tg && tg.openLink) {
+      e.preventDefault();
+      tg.openLink(link.href);
+    }
+  });
+});
+
+/* Живое время в Харькове */
+const clockEl = document.getElementById("kharkiv-time");
+function updateClock() {
+  try {
+    const time = new Intl.DateTimeFormat("ru-RU", {
+      timeZone: "Europe/Kyiv",
+      hour: "2-digit",
+      minute: "2-digit"
+    }).format(new Date());
+    clockEl.textContent = `Харьков · ${time}`;
+  } catch (e) {
+    clockEl.textContent = "Харьков";
+  }
+}
+updateClock();
+setInterval(updateClock, 15000);
+
+/* Кнопка «Поделиться» */
+const copyBtn = document.getElementById("copy-btn");
+copyBtn.addEventListener("click", async () => {
+  haptic();
+  try {
+    await navigator.clipboard.writeText(window.location.href);
+    copyBtn.textContent = "Скопировано ✓";
+    copyBtn.classList.add("copied");
+    setTimeout(() => {
+      copyBtn.textContent = "Поделиться";
+      copyBtn.classList.remove("copied");
+    }, 1800);
+  } catch (e) {
+    copyBtn.textContent = "Готово";
+    setTimeout(() => { copyBtn.textContent = "Поделиться"; }, 1200);
+  }
+});
+
+/* Лёгкий 3D-наклон карточки на ПК */
+const card = document.getElementById("bio-card");
+window.addEventListener("pointermove", e => {
+  if (e.pointerType !== "mouse") return;
+  const rx = ((e.clientY / window.innerHeight) - 0.5) * -7;
+  const ry = ((e.clientX / window.innerWidth) - 0.5) * 7;
+  card.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+});
+window.addEventListener("pointerleave", () => {
+  card.style.transform = "rotateX(0deg) rotateY(0deg)";
+});
+
+/* Чёрно-белый анимированный фон */
+const canvas = document.getElementById("bg-canvas");
+const ctx = canvas.getContext("2d");
+let W = 0, H = 0, DPR = 1;
+const pointer = { x: -9999, y: -9999, active: false };
+let nodes = [];
+let sparks = [];
+
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width = Math.round(W * DPR);
+  canvas.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+  const count = Math.min(80, Math.max(38, Math.floor((W * H) / 14500)));
+  nodes = Array.from({ length: count }, () => ({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    vx: (Math.random() - 0.5) * 26,
+    vy: (Math.random() - 0.5) * 26,
+    r: 1 + Math.random() * 1.8,
+    alpha: 0.35 + Math.random() * 0.55
+  }));
+}
+window.addEventListener("resize", resize);
+resize();
+
+window.addEventListener("pointermove", e => {
+  pointer.x = e.clientX;
+  pointer.y = e.clientY;
+  pointer.active = true;
+});
+window.addEventListener("pointerup", () => { pointer.active = false; });
+window.addEventListener("pointerleave", () => { pointer.active = false; });
+
+window.addEventListener("pointerdown", e => {
+  pointer.x = e.clientX;
+  pointer.y = e.clientY;
+  pointer.active = true;
+  for (let i = 0; i < 8; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const s = 30 + Math.random() * 75;
+    sparks.push({
+      x: e.clientX,
+      y: e.clientY,
+      vx: Math.cos(a) * s,
+      vy: Math.sin(a) * s,
+      r: 1 + Math.random() * 1.6,
+      alpha: 0.9
+    });
+  }
+});
+
+let lastTime = performance.now();
+function animate(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+
+  ctx.fillStyle = "#000000";
+  ctx.fillRect(0, 0, W, H);
+
+  const linkDist = Math.min(135, Math.max(95, W * 0.14));
+
+  for (let i = 0; i < nodes.length; i++) {
+    const n = nodes[i];
+    n.x += n.vx * dt;
+    n.y += n.vy * dt;
+
+    if (n.x < 0 || n.x > W) n.vx *= -1;
+    if (n.y < 0 || n.y > H) n.vy *= -1;
+    n.x = Math.max(0, Math.min(W, n.x));
+    n.y = Math.max(0, Math.min(H, n.y));
+
+    for (let j = i + 1; j < nodes.length; j++) {
+      const m = nodes[j];
+      const d = Math.hypot(n.x - m.x, n.y - m.y);
+      if (d < linkDist) {
+        const a = (1 - d / linkDist) * 0.24;
+        ctx.strokeStyle = `rgba(255, 255, 255, ${a.toFixed(3)})`;
+        ctx.lineWidth = 0.85;
+        ctx.beginPath();
+        ctx.moveTo(n.x, n.y);
+        ctx.lineTo(m.x, m.y);
+        ctx.stroke();
+      }
+    }
+
+    if (pointer.active) {
+      const pd = Math.hypot(n.x - pointer.x, n.y - pointer.y);
+      if (pd < linkDist * 1.25) {
+        const a = (1 - pd / (linkDist * 1.25)) * 0.45;
+        ctx.strokeStyle = `rgba(255, 255, 255, ${a.toFixed(3)})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(n.x, n.y);
+        ctx.lineTo(pointer.x, pointer.y);
+        ctx.stroke();
+      }
+    }
+
+    ctx.fillStyle = `rgba(255, 255, 255, ${n.alpha})`;
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const p = sparks[i];
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vx *= 0.94;
+    p.vy *= 0.94;
+    p.alpha -= dt * 1.8;
+    if (p.alpha <= 0.02) {
+      sparks.splice(i, 1);
+      continue;
+    }
+    ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha.toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>
