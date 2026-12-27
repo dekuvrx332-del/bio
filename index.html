@@ -54,7 +54,6 @@
       linear-gradient(180deg, rgba(255, 255, 255, 0.02) 0%, rgba(0, 0, 0, 0.45) 100%);
   }
 
-  /* Экран входа для запуска трека */
   #enter-screen {
     position: fixed;
     inset: 0;
@@ -98,7 +97,6 @@
     50% { opacity: 0.42; transform: scale(0.97); }
   }
 
-  /* Верхняя панель звука с живым визуализатором */
   .music-bar {
     position: fixed;
     top: max(14px, env(safe-area-inset-top));
@@ -168,7 +166,6 @@
   .sound-btn:active { transform: scale(0.92); }
   .sound-btn:hover { background: var(--white); color: var(--black); }
 
-  /* Всплывающая с глитчем надпись "ничтожество.." */
   .ghost-word {
     position: fixed;
     z-index: 15;
@@ -537,7 +534,7 @@
   <canvas id="bg-canvas"></canvas>
   <div class="bg-glow"></div>
 
-  <audio id="bg-music" src="Salem%20Slut%20-%20Effed%20Up%20Jeans.aac" loop preload="auto"></audio>
+  <audio id="bg-music" src="track.mp3.aac" loop preload="auto"></audio>
 
   <div id="enter-screen">
     <div class="enter-text">[ tap to enter ]</div>
@@ -658,7 +655,6 @@ function haptic() {
   } catch (e) {}
 }
 
-/* Автоподбор имени гифки на аву */
 const avatarImg = document.getElementById("avatar-img");
 const avatarBox = document.getElementById("avatar-box");
 const avatarCandidates = [
@@ -677,7 +673,6 @@ avatarImg.addEventListener("error", () => {
   }
 });
 
-/* Автоподбор аудиофайла (.aac и .mp3) + анализатор баса */
 const bgMusic = document.getElementById("bg-music");
 const enterScreen = document.getElementById("enter-screen");
 const soundBtn = document.getElementById("sound-btn");
@@ -685,13 +680,11 @@ const trackPill = document.getElementById("track-pill");
 const vizBars = Array.from(document.querySelectorAll("#viz span"));
 
 const audioCandidates = [
+  "track.mp3.aac",
   "Salem%20Slut%20-%20Effed%20Up%20Jeans.aac",
   "track.aac",
-  "track.aac.aac",
   "track.mp3",
-  "track.mp3.mp3",
-  "music.aac",
-  "music.mp3"
+  "track.mp3.mp3"
 ];
 let audioTry = 0;
 let wantPlay = false;
@@ -761,7 +754,6 @@ enterScreen.addEventListener("click", () => {
 soundBtn.addEventListener("click", toggleMusic);
 trackPill.addEventListener("click", toggleMusic);
 
-/* Периодическое появление "ничтожество.." с глитчем */
 const GHOST_TEXT = "ничтожество..";
 
 function spawnGhostWord() {
@@ -795,7 +787,6 @@ function spawnGhostWord() {
 
 setTimeout(spawnGhostWord, 1400);
 
-/* Ссылки */
 document.querySelectorAll(".link-btn").forEach(link => {
   link.addEventListener("click", e => {
     haptic();
@@ -806,7 +797,6 @@ document.querySelectorAll(".link-btn").forEach(link => {
   });
 });
 
-/* Живое время в Харькове */
 const clockEl = document.getElementById("kharkiv-time");
 function updateClock() {
   try {
@@ -823,7 +813,6 @@ function updateClock() {
 updateClock();
 setInterval(updateClock, 15000);
 
-/* Кнопка «Поделиться» */
 const copyBtn = document.getElementById("copy-btn");
 copyBtn.addEventListener("click", async () => {
   haptic();
@@ -841,7 +830,6 @@ copyBtn.addEventListener("click", async () => {
   }
 });
 
-/* 3D-наклон карточки на ПК */
 const card = document.getElementById("bio-card");
 window.addEventListener("pointermove", e => {
   if (e.pointerType !== "mouse") return;
@@ -853,7 +841,6 @@ window.addEventListener("pointerleave", () => {
   card.style.transform = "rotateX(0deg) rotateY(0deg)";
 });
 
-/* Чёрно-белый фон: сеть частиц + падающий снег/пепел в такт музыке */
 const canvas = document.getElementById("bg-canvas");
 const ctx = canvas.getContext("2d");
 let W = 0, H = 0, DPR = 1;
