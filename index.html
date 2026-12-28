@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+  <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8" />
@@ -143,7 +143,7 @@
     height: 3px;
     background: var(--white);
     border-radius: 2px;
-    transition: height 0.06s linear;
+    transition: height 0.08s linear;
   }
 
   .sound-btn {
@@ -224,14 +224,14 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: calc(62px + env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
+    padding: calc(64px + env(safe-area-inset-top)) 18px max(26px, env(safe-area-inset-bottom));
     perspective: 900px;
   }
 
   .bio-card {
     width: 100%;
     max-width: 400px;
-    padding: 32px 24px 24px;
+    padding: 30px 22px 22px;
     border-radius: 26px;
     background: var(--surface);
     border: 1px solid rgba(255, 255, 255, calc(0.15 + var(--beat) * 0.34));
@@ -253,9 +253,9 @@
 
   .avatar-wrap {
     position: relative;
-    width: 112px;
-    height: 112px;
-    margin: 0 auto 18px;
+    width: 108px;
+    height: 108px;
+    margin: 0 auto 16px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -286,8 +286,8 @@
 
   .avatar {
     position: relative;
-    width: 102px;
-    height: 102px;
+    width: 98px;
+    height: 98px;
     border-radius: 50%;
     background: linear-gradient(145deg, #ffffff 0%, #9a9a9a 48%, #141414 100%);
     padding: 2.5px;
@@ -321,11 +321,11 @@
 
   .header {
     text-align: center;
-    margin-bottom: 22px;
+    margin-bottom: 18px;
   }
 
   .name {
-    font-size: 28px;
+    font-size: 27px;
     font-weight: 700;
     letter-spacing: 0.04em;
     color: var(--white);
@@ -364,7 +364,7 @@
     height: 1px;
     width: 100%;
     background: linear-gradient(90deg, transparent, rgba(255, 255, 255, calc(0.2 + var(--beat) * 0.35)), transparent);
-    margin: 20px 0;
+    margin: 18px 0;
   }
 
   .section-label {
@@ -379,7 +379,7 @@
   .links {
     display: flex;
     flex-direction: column;
-    gap: 11px;
+    gap: 10px;
   }
 
   .link-btn {
@@ -388,7 +388,7 @@
     align-items: center;
     gap: 14px;
     width: 100%;
-    padding: 14px 16px;
+    padding: 13px 15px;
     border-radius: 16px;
     text-decoration: none;
     color: var(--white);
@@ -479,8 +479,8 @@
   }
 
   .footer {
-    margin-top: 22px;
-    padding-top: 16px;
+    margin-top: 18px;
+    padding-top: 14px;
     border-top: 1px solid rgba(255, 255, 255, 0.09);
     display: flex;
     align-items: center;
@@ -528,13 +528,53 @@
     color: var(--black);
     border-color: var(--white);
   }
+
+  /* Нижнее место под гифку */
+  .bottom-gif-box {
+    position: relative;
+    width: 100%;
+    margin-top: 16px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #050505;
+    border: 1px solid rgba(255, 255, 255, calc(0.14 + var(--beat) * 0.28));
+    box-shadow:
+      0 10px 28px rgba(0, 0, 0, 0.75),
+      0 0 calc(10px + var(--beat) * 18px) rgba(255, 255, 255, calc(0.03 + var(--beat) * 0.12));
+    aspect-ratio: 2 / 1;
+  }
+
+  .bottom-gif-box::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.7);
+  }
+
+  .bottom-gif-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: grayscale(100%) contrast(1.08);
+  }
+
+  .bottom-gif-box.hidden {
+    display: none;
+  }
 </style>
 </head>
 <body>
   <canvas id="bg-canvas"></canvas>
   <div class="bg-glow"></div>
 
-  <audio id="bg-music" src="track.mp3.aac" loop preload="auto"></audio>
+  <audio id="bg-music" loop preload="auto" playsinline>
+    <source src="track.mp3" type="audio/mpeg" />
+    <source src="track.mp3.mp3" type="audio/mpeg" />
+    <source src="track.mp3.aac" type="audio/aac" />
+    <source src="track.mp3.aac" />
+  </audio>
 
   <div id="enter-screen">
     <div class="enter-text">[ tap to enter ]</div>
@@ -587,6 +627,19 @@
       <div class="section-label">social links</div>
 
       <div class="links">
+        <a class="link-btn" href="https://t.me/N1Ne9th" target="_blank" rel="noopener noreferrer">
+          <span class="link-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+            </svg>
+          </span>
+          <span class="link-text">
+            <div class="link-title">Telegram</div>
+            <div class="link-sub">@N1Ne9th</div>
+          </span>
+          <span class="link-arrow">↗</span>
+        </a>
+
         <a class="link-btn" href="https://steamcommunity.com/profiles/76561199578589410/" target="_blank" rel="noopener noreferrer">
           <span class="link-icon">
             <svg viewBox="0 0 24 24">
@@ -634,6 +687,11 @@
         </div>
         <button class="copy-btn" id="copy-btn" type="button">Поделиться</button>
       </footer>
+
+      <!-- Нижний блок для гифки -->
+      <div class="bottom-gif-box" id="bottom-gif-box">
+        <img id="bottom-gif-img" src="b87ffa2f315f05652ed8dc23ba39bac4.gif" alt="" />
+      </div>
     </section>
   </main>
 
@@ -655,6 +713,7 @@ function haptic() {
   } catch (e) {}
 }
 
+/* Автоподбор аватарки */
 const avatarImg = document.getElementById("avatar-img");
 const avatarBox = document.getElementById("avatar-box");
 const avatarCandidates = [
@@ -673,65 +732,55 @@ avatarImg.addEventListener("error", () => {
   }
 });
 
+/* Автоподбор нижней гифки */
+const bottomGifImg = document.getElementById("bottom-gif-img");
+const bottomGifBox = document.getElementById("bottom-gif-box");
+const bottomGifCandidates = [
+  "b87ffa2f315f05652ed8dc23ba39bac4.gif",
+  "b87ffa2f315f05652ed8dc23ba39bac4.gif.gif",
+  "bottom.gif",
+  "bottom.gif.gif",
+  "gif.gif"
+];
+let bottomGifTry = 0;
+
+bottomGifImg.addEventListener("error", () => {
+  bottomGifTry++;
+  if (bottomGifTry < bottomGifCandidates.length) {
+    bottomGifImg.src = bottomGifCandidates[bottomGifTry];
+  } else {
+    bottomGifBox.classList.add("hidden");
+  }
+});
+
+/* Прямой запуск аудио */
 const bgMusic = document.getElementById("bg-music");
 const enterScreen = document.getElementById("enter-screen");
 const soundBtn = document.getElementById("sound-btn");
 const trackPill = document.getElementById("track-pill");
+const trackLabel = document.getElementById("track-label");
 const vizBars = Array.from(document.querySelectorAll("#viz span"));
 
-const audioCandidates = [
-  "track.mp3.aac",
-  "Salem%20Slut%20-%20Effed%20Up%20Jeans.aac",
-  "track.aac",
-  "track.mp3",
-  "track.mp3.mp3"
-];
-let audioTry = 0;
-let wantPlay = false;
-
-bgMusic.volume = 0.72;
-bgMusic.addEventListener("error", () => {
-  audioTry++;
-  if (audioTry < audioCandidates.length) {
-    bgMusic.src = audioCandidates[audioTry];
-    if (wantPlay) bgMusic.play().catch(() => {});
-  }
-});
-
-let audioCtx = null;
-let analyser = null;
-let freqData = null;
+bgMusic.volume = 0.78;
 let beatLevel = 0;
-
-function initAudioAnalyser() {
-  if (analyser) return;
-  try {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
-    audioCtx = new Ctx();
-    const src = audioCtx.createMediaElementSource(bgMusic);
-    analyser = audioCtx.createAnalyser();
-    analyser.fftSize = 128;
-    analyser.smoothingTimeConstant = 0.72;
-    src.connect(analyser);
-    analyser.connect(audioCtx.destination);
-    freqData = new Uint8Array(analyser.frequencyBinCount);
-  } catch (e) {
-    analyser = null;
-  }
-}
 
 function setPlayingUI(isPlaying) {
   soundBtn.textContent = isPlaying ? "🔊" : "🔇";
+  if (isPlaying) trackLabel.textContent = "Effed Up Jeans";
 }
 
 function startMusic() {
-  wantPlay = true;
-  initAudioAnalyser();
-  if (audioCtx && audioCtx.state === "suspended") {
-    audioCtx.resume().catch(() => {});
+  const p = bgMusic.play();
+  if (p && typeof p.then === "function") {
+    p.then(() => {
+      setPlayingUI(true);
+    }).catch(() => {
+      setPlayingUI(false);
+      trackLabel.textContent = "Effed Up Jeans (нужен .mp3)";
+    });
+  } else {
+    setPlayingUI(!bgMusic.paused);
   }
-  bgMusic.play().then(() => setPlayingUI(true)).catch(() => setPlayingUI(false));
 }
 
 function toggleMusic() {
@@ -739,7 +788,6 @@ function toggleMusic() {
   if (bgMusic.paused) {
     startMusic();
   } else {
-    wantPlay = false;
     bgMusic.pause();
     setPlayingUI(false);
   }
@@ -754,6 +802,7 @@ enterScreen.addEventListener("click", () => {
 soundBtn.addEventListener("click", toggleMusic);
 trackPill.addEventListener("click", toggleMusic);
 
+/* Всплывающая с глитчем надпись "ничтожество.." */
 const GHOST_TEXT = "ничтожество..";
 
 function spawnGhostWord() {
@@ -787,16 +836,25 @@ function spawnGhostWord() {
 
 setTimeout(spawnGhostWord, 1400);
 
+/* Открытие ссылок (Telegram открывается нативно внутри клиента) */
 document.querySelectorAll(".link-btn").forEach(link => {
   link.addEventListener("click", e => {
     haptic();
-    if (tg && tg.openLink) {
-      e.preventDefault();
-      tg.openLink(link.href);
+    if (tg) {
+      if (link.href.startsWith("https://t.me/") && tg.openTelegramLink) {
+        e.preventDefault();
+        tg.openTelegramLink(link.href);
+        return;
+      }
+      if (tg.openLink) {
+        e.preventDefault();
+        tg.openLink(link.href);
+      }
     }
   });
 });
 
+/* Живое время в Харькове */
 const clockEl = document.getElementById("kharkiv-time");
 function updateClock() {
   try {
@@ -813,6 +871,7 @@ function updateClock() {
 updateClock();
 setInterval(updateClock, 15000);
 
+/* Кнопка «Поделиться» */
 const copyBtn = document.getElementById("copy-btn");
 copyBtn.addEventListener("click", async () => {
   haptic();
@@ -830,6 +889,7 @@ copyBtn.addEventListener("click", async () => {
   }
 });
 
+/* 3D-наклон карточки на ПК */
 const card = document.getElementById("bio-card");
 window.addEventListener("pointermove", e => {
   if (e.pointerType !== "mouse") return;
@@ -841,6 +901,7 @@ window.addEventListener("pointerleave", () => {
   card.style.transform = "rotateX(0deg) rotateY(0deg)";
 });
 
+/* Чёрно-белый анимированный фон */
 const canvas = document.getElementById("bg-canvas");
 const ctx = canvas.getContext("2d");
 let W = 0, H = 0, DPR = 1;
@@ -912,26 +973,12 @@ function animate(now) {
 
   let targetBeat = 0;
   if (!bgMusic.paused) {
-    if (analyser && freqData) {
-      analyser.getByteFrequencyData(freqData);
-      let bassSum = 0;
-      for (let i = 0; i < 7; i++) bassSum += freqData[i];
-      const raw = (bassSum / (7 * 255));
-      targetBeat = Math.max(0, Math.min(1, (raw - 0.32) * 1.9));
-
-      const bins = [1, 4, 8, 14, 22];
-      vizBars.forEach((bar, idx) => {
-        const val = freqData[bins[idx]] / 255;
-        bar.style.height = `${Math.max(3, Math.round(3 + val * 12))}px`;
-      });
-    } else {
-      const pulse = Math.pow(0.5 + 0.5 * Math.sin((now / 1000) * 14.5), 4);
-      targetBeat = pulse * 0.65;
-      vizBars.forEach((bar, idx) => {
-        const v = 0.35 + 0.65 * Math.abs(Math.sin((now / 1000) * (6 + idx * 1.7)));
-        bar.style.height = `${Math.round(3 + v * 10)}px`;
-      });
-    }
+    const t = bgMusic.currentTime || (now / 1000);
+    targetBeat = Math.pow(0.5 + 0.5 * Math.sin(t * Math.PI * 2 * 2.33), 4) * 0.85;
+    vizBars.forEach((bar, idx) => {
+      const v = 0.25 + 0.75 * Math.abs(Math.sin(t * (7 + idx * 2.1) + idx));
+      bar.style.height = `${Math.round(3 + v * 11)}px`;
+    });
   } else {
     vizBars.forEach(bar => { bar.style.height = "3px"; });
   }
@@ -942,12 +989,12 @@ function animate(now) {
   ctx.fillStyle = "#000000";
   ctx.fillRect(0, 0, W, H);
 
-  const speedBoost = 1 + beatLevel * 2.4;
-  const linkDist = Math.min(135, Math.max(95, W * 0.14)) + beatLevel * 22;
+  const speedBoost = 1 + beatLevel * 2.2;
+  const linkDist = Math.min(135, Math.max(95, W * 0.14)) + beatLevel * 20;
 
   for (const s of snow) {
     s.x += (s.vx + Math.sin(now * 0.001 + s.y * 0.02) * 8) * dt;
-    s.y += s.vy * (1 + beatLevel * 1.6) * dt;
+    s.y += s.vy * (1 + beatLevel * 1.5) * dt;
     if (s.y > H + 4) { s.y = -4; s.x = Math.random() * W; }
     if (s.x < -4) s.x = W + 4;
     if (s.x > W + 4) s.x = -4;
