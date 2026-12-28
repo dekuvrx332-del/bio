@@ -13,7 +13,6 @@
     --gray-light: rgba(255, 255, 255, 0.76);
     --gray-dim: rgba(255, 255, 255, 0.44);
     --border: rgba(255, 255, 255, 0.16);
-    --beat: 0;
   }
 
   * {
@@ -49,7 +48,7 @@
     z-index: 1;
     pointer-events: none;
     background:
-      radial-gradient(circle at 50% 35%, rgba(255, 255, 255, calc(0.06 + var(--beat) * 0.12)) 0%, transparent 52%),
+      radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.08) 0%, transparent 52%),
       radial-gradient(circle at 18% 82%, rgba(255, 255, 255, 0.06) 0%, transparent 45%),
       linear-gradient(180deg, rgba(255, 255, 255, 0.02) 0%, rgba(0, 0, 0, 0.45) 100%);
   }
@@ -117,7 +116,7 @@
     padding: 7px 14px;
     border-radius: 999px;
     background: rgba(10, 10, 10, 0.76);
-    border: 1px solid rgba(255, 255, 255, calc(0.16 + var(--beat) * 0.35));
+    border: 1px solid var(--border);
     backdrop-filter: blur(12px);
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 11.5px;
@@ -143,7 +142,7 @@
     height: 3px;
     background: var(--white);
     border-radius: 2px;
-    transition: height 0.08s linear;
+    transition: height 0.1s linear;
   }
 
   .sound-btn {
@@ -234,13 +233,12 @@
     padding: 30px 22px 22px;
     border-radius: 26px;
     background: var(--surface);
-    border: 1px solid rgba(255, 255, 255, calc(0.15 + var(--beat) * 0.34));
+    border: 1px solid var(--border);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
     box-shadow:
       0 24px 65px rgba(0, 0, 0, 0.92),
-      0 0 calc(24px + var(--beat) * 34px) rgba(255, 255, 255, calc(0.04 + var(--beat) * 0.14)),
-      inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
     transform-style: preserve-3d;
     transition: transform 0.18s ease-out;
     animation: cardIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -259,23 +257,21 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    transform: scale(calc(1 + var(--beat) * 0.055));
-    transition: transform 0.07s linear;
   }
 
   .avatar-ring {
     position: absolute;
     inset: -6px;
     border-radius: 50%;
-    border: 1px dashed rgba(255, 255, 255, calc(0.32 + var(--beat) * 0.55));
-    animation: spinSlow 18s linear infinite;
+    border: 1px dashed rgba(255, 255, 255, 0.38);
+    animation: spinSlow 22s linear infinite;
   }
 
   .avatar-pulse {
     position: absolute;
     inset: 2px;
     border-radius: 50%;
-    box-shadow: 0 0 calc(18px + var(--beat) * 42px) rgba(255, 255, 255, calc(0.18 + var(--beat) * 0.55));
+    box-shadow: 0 0 26px rgba(255, 255, 255, 0.18);
     pointer-events: none;
   }
 
@@ -329,7 +325,7 @@
     font-weight: 700;
     letter-spacing: 0.04em;
     color: var(--white);
-    text-shadow: 0 0 calc(16px + var(--beat) * 20px) rgba(255, 255, 255, calc(0.25 + var(--beat) * 0.45));
+    text-shadow: 0 0 18px rgba(255, 255, 255, 0.25);
     margin-bottom: 10px;
   }
 
@@ -363,7 +359,7 @@
   .divider {
     height: 1px;
     width: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, calc(0.2 + var(--beat) * 0.35)), transparent);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
     margin: 18px 0;
   }
 
@@ -503,7 +499,7 @@
     border-radius: 50%;
     background: var(--white);
     box-shadow: 0 0 10px rgba(255, 255, 255, 0.9);
-    animation: pulseDot 1.6s ease-in-out infinite;
+    animation: pulseDot 2s ease-in-out infinite;
   }
 
   @keyframes pulseDot {
@@ -529,7 +525,6 @@
     border-color: var(--white);
   }
 
-  /* Нижнее место под гифку */
   .bottom-gif-box {
     position: relative;
     width: 100%;
@@ -537,10 +532,8 @@
     border-radius: 16px;
     overflow: hidden;
     background: #050505;
-    border: 1px solid rgba(255, 255, 255, calc(0.14 + var(--beat) * 0.28));
-    box-shadow:
-      0 10px 28px rgba(0, 0, 0, 0.75),
-      0 0 calc(10px + var(--beat) * 18px) rgba(255, 255, 255, calc(0.03 + var(--beat) * 0.12));
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
     aspect-ratio: 2 / 1;
   }
 
@@ -569,16 +562,19 @@
   <canvas id="bg-canvas"></canvas>
   <div class="bg-glow"></div>
 
+  <!-- Автоподбор файла Eryn Martin - Ball.mp3 -->
   <audio id="bg-music" loop preload="auto" playsinline>
+    <source src="Eryn%20Martin%20-%20Ball.mp3" type="audio/mpeg" />
+    <source src="Eryn%20Martin%20-%20Ball.mp3.mp3" type="audio/mpeg" />
+    <source src="ball.mp3" type="audio/mpeg" />
+    <source src="ball.mp3.mp3" type="audio/mpeg" />
     <source src="track.mp3" type="audio/mpeg" />
     <source src="track.mp3.mp3" type="audio/mpeg" />
-    <source src="track.mp3.aac" type="audio/aac" />
-    <source src="track.mp3.aac" />
   </audio>
 
   <div id="enter-screen">
     <div class="enter-text">[ tap to enter ]</div>
-    <div class="enter-sub">Effed Up Jeans</div>
+    <div class="enter-sub">Eryn Martin — Ball</div>
   </div>
 
   <div class="music-bar">
@@ -586,7 +582,7 @@
       <span class="viz" id="viz">
         <span></span><span></span><span></span><span></span><span></span>
       </span>
-      <span id="track-label">Effed Up Jeans</span>
+      <span id="track-label">Eryn Martin — Ball</span>
     </div>
     <button class="sound-btn" id="sound-btn" type="button" aria-label="Звук">🔇</button>
   </div>
@@ -640,6 +636,19 @@
           <span class="link-arrow">↗</span>
         </a>
 
+        <a class="link-btn" href="https://discord.com/users/1152274310774403175" target="_blank" rel="noopener noreferrer">
+          <span class="link-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+            </svg>
+          </span>
+          <span class="link-text">
+            <div class="link-title">Discord</div>
+            <div class="link-sub">Профиль Discord</div>
+          </span>
+          <span class="link-arrow">↗</span>
+        </a>
+
         <a class="link-btn" href="https://steamcommunity.com/profiles/76561199578589410/" target="_blank" rel="noopener noreferrer">
           <span class="link-icon">
             <svg viewBox="0 0 24 24">
@@ -688,7 +697,6 @@
         <button class="copy-btn" id="copy-btn" type="button">Поделиться</button>
       </footer>
 
-      <!-- Нижний блок для гифки -->
       <div class="bottom-gif-box" id="bottom-gif-box">
         <img id="bottom-gif-img" src="b87ffa2f315f05652ed8dc23ba39bac4.gif" alt="" />
       </div>
@@ -762,11 +770,10 @@ const trackLabel = document.getElementById("track-label");
 const vizBars = Array.from(document.querySelectorAll("#viz span"));
 
 bgMusic.volume = 0.78;
-let beatLevel = 0;
 
 function setPlayingUI(isPlaying) {
   soundBtn.textContent = isPlaying ? "🔊" : "🔇";
-  if (isPlaying) trackLabel.textContent = "Effed Up Jeans";
+  if (isPlaying) trackLabel.textContent = "Eryn Martin — Ball";
 }
 
 function startMusic() {
@@ -776,7 +783,7 @@ function startMusic() {
       setPlayingUI(true);
     }).catch(() => {
       setPlayingUI(false);
-      trackLabel.textContent = "Effed Up Jeans (нужен .mp3)";
+      trackLabel.textContent = "загрузи Eryn Martin - Ball.mp3";
     });
   } else {
     setPlayingUI(!bgMusic.paused);
@@ -836,7 +843,7 @@ function spawnGhostWord() {
 
 setTimeout(spawnGhostWord, 1400);
 
-/* Открытие ссылок (Telegram открывается нативно внутри клиента) */
+/* Открытие ссылок */
 document.querySelectorAll(".link-btn").forEach(link => {
   link.addEventListener("click", e => {
     haptic();
@@ -901,7 +908,7 @@ window.addEventListener("pointerleave", () => {
   card.style.transform = "rotateX(0deg) rotateY(0deg)";
 });
 
-/* Чёрно-белый анимированный фон */
+/* Чёрно-белый анимированный фон без мерцания */
 const canvas = document.getElementById("bg-canvas");
 const ctx = canvas.getContext("2d");
 let W = 0, H = 0, DPR = 1;
@@ -922,8 +929,8 @@ function resize() {
   nodes = Array.from({ length: count }, () => ({
     x: Math.random() * W,
     y: Math.random() * H,
-    vx: (Math.random() - 0.5) * 28,
-    vy: (Math.random() - 0.5) * 28,
+    vx: (Math.random() - 0.5) * 26,
+    vy: (Math.random() - 0.5) * 26,
     r: 1 + Math.random() * 1.7,
     alpha: 0.35 + Math.random() * 0.55
   }));
@@ -971,35 +978,29 @@ function animate(now) {
   const dt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
 
-  let targetBeat = 0;
   if (!bgMusic.paused) {
-    const t = bgMusic.currentTime || (now / 1000);
-    targetBeat = Math.pow(0.5 + 0.5 * Math.sin(t * Math.PI * 2 * 2.33), 4) * 0.85;
+    const t = now / 1000;
     vizBars.forEach((bar, idx) => {
-      const v = 0.25 + 0.75 * Math.abs(Math.sin(t * (7 + idx * 2.1) + idx));
-      bar.style.height = `${Math.round(3 + v * 11)}px`;
+      const v = 0.25 + 0.75 * Math.abs(Math.sin(t * (3.5 + idx * 1.1) + idx));
+      bar.style.height = `${Math.round(3 + v * 10)}px`;
     });
   } else {
     vizBars.forEach(bar => { bar.style.height = "3px"; });
   }
 
-  beatLevel += (targetBeat - beatLevel) * Math.min(1, dt * 18);
-  document.documentElement.style.setProperty("--beat", beatLevel.toFixed(3));
-
   ctx.fillStyle = "#000000";
   ctx.fillRect(0, 0, W, H);
 
-  const speedBoost = 1 + beatLevel * 2.2;
-  const linkDist = Math.min(135, Math.max(95, W * 0.14)) + beatLevel * 20;
+  const linkDist = Math.min(135, Math.max(95, W * 0.14));
 
   for (const s of snow) {
     s.x += (s.vx + Math.sin(now * 0.001 + s.y * 0.02) * 8) * dt;
-    s.y += s.vy * (1 + beatLevel * 1.5) * dt;
+    s.y += s.vy * dt;
     if (s.y > H + 4) { s.y = -4; s.x = Math.random() * W; }
     if (s.x < -4) s.x = W + 4;
     if (s.x > W + 4) s.x = -4;
 
-    ctx.fillStyle = `rgba(255, 255, 255, ${(s.alpha * (0.7 + beatLevel * 0.5)).toFixed(3)})`;
+    ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha.toFixed(3)})`;
     ctx.beginPath();
     ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
     ctx.fill();
@@ -1007,8 +1008,8 @@ function animate(now) {
 
   for (let i = 0; i < nodes.length; i++) {
     const n = nodes[i];
-    n.x += n.vx * speedBoost * dt;
-    n.y += n.vy * speedBoost * dt;
+    n.x += n.vx * dt;
+    n.y += n.vy * dt;
 
     if (n.x < 0 || n.x > W) n.vx *= -1;
     if (n.y < 0 || n.y > H) n.vy *= -1;
@@ -1019,9 +1020,9 @@ function animate(now) {
       const m = nodes[j];
       const d = Math.hypot(n.x - m.x, n.y - m.y);
       if (d < linkDist) {
-        const a = (1 - d / linkDist) * (0.2 + beatLevel * 0.25);
+        const a = (1 - d / linkDist) * 0.22;
         ctx.strokeStyle = `rgba(255, 255, 255, ${a.toFixed(3)})`;
-        ctx.lineWidth = 0.85 + beatLevel * 0.4;
+        ctx.lineWidth = 0.85;
         ctx.beginPath();
         ctx.moveTo(n.x, n.y);
         ctx.lineTo(m.x, m.y);
@@ -1032,7 +1033,7 @@ function animate(now) {
     if (pointer.active) {
       const pd = Math.hypot(n.x - pointer.x, n.y - pointer.y);
       if (pd < linkDist * 1.25) {
-        const a = (1 - pd / (linkDist * 1.25)) * 0.48;
+        const a = (1 - pd / (linkDist * 1.25)) * 0.45;
         ctx.strokeStyle = `rgba(255, 255, 255, ${a.toFixed(3)})`;
         ctx.lineWidth = 1;
         ctx.beginPath();
@@ -1042,9 +1043,9 @@ function animate(now) {
       }
     }
 
-    ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, n.alpha + beatLevel * 0.35).toFixed(3)})`;
+    ctx.fillStyle = `rgba(255, 255, 255, ${n.alpha.toFixed(3)})`;
     ctx.beginPath();
-    ctx.arc(n.x, n.y, n.r + beatLevel * 0.8, 0, Math.PI * 2);
+    ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
     ctx.fill();
   }
 
